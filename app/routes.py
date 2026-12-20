@@ -1,100 +1,84 @@
-from flask import Blueprint, render_template, request, jsonify, send_file
-from werkzeug.utils import secure_filename
-from .scanner import run_scan
-import os
-import uuid
+"""Operator-only local routes with CSRF and short-lived, session-bound downloads."""
+import hmac
+import io
+import secrets
+import threading
+import time
 
-main = Blueprint('main', __name__)
+from flask import Blueprint, abort, current_app, render_template, request, send_file, session
 
-# File upload configuration
-UPLOAD_FOLDER = 'app/uploads'
-ALLOWED_EXTENSIONS = {'txt', 'pdf', 'exe', 'dll', 'zip', 'doc', 'docx', 'xls', 'xlsx', 'apk', 'jar'}
-MAX_FILE_SIZE = 32 * 1024 * 1024  # 32MB (VirusTotal limit)
+from .report import pdf_report
+from .scanner import ScanError, scan
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+main = Blueprint("main", __name__)
+_lock = threading.Lock()
+_scan_slot = threading.BoundedSemaphore(1)
+_last_scan = {}
+_reports = {}
+MAX_SESSIONS = 64
+REPORT_TTL = 900
+MIN_INTERVAL = 5
 
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@main.route('/')
+def browser_session():
+    if "token" not in session:
+        session["token"] = secrets.token_urlsafe(32)
+    return session["token"]
+
+
+def prune(now):
+    for key, value in list(_reports.items()):
+        if now - value[0] > REPORT_TTL:
+            del _reports[key]
+    for key, previous in list(_last_scan.items()):
+        if now - previous > REPORT_TTL:
+            del _last_scan[key]
+
+
+@main.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html", token=browser_session(), allowed=sorted(current_app.config["SCAN_SCOPE"]))
 
-@main.route('/scan', methods=['POST'])
-def scan():
-    try:
-        data = request.get_json()
-        target = data.get('target')
-        scan_types = data.get('scan_types', [])
-        
-        if not target:
-            return jsonify({'error': 'Target is required'}), 400
-        
-        # Generate unique scan ID
-        scan_id = str(uuid.uuid4())
-        
-        # Run scan (this could be made async with Celery)
-        result = run_scan(target, scan_types)
-        
-        return jsonify({
-            'scan_id': scan_id,
-            'status': 'completed',
-            'findings': result['findings'],
-            'score': result['score'],
-            'pdf_path': result.get('pdf_path')
-        })
-    
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
 
-@main.route('/scan-file', methods=['POST'])
-def scan_file():
+@main.route("/scan", methods=["POST"])
+def scan_site():
+    token = session.get("token", "")
+    provided = request.form.get("token", "")
+    if not token or not hmac.compare_digest(token, provided):
+        abort(403)
+    if request.form.get("authorized") != "yes":
+        return render_template("index.html", token=token, error="Confirm that you have permission to assess this target.",
+                               allowed=sorted(current_app.config["SCAN_SCOPE"])), 400
+    now = time.monotonic()
+    with _lock:
+        prune(now)
+        if len(_last_scan) >= MAX_SESSIONS and token not in _last_scan:
+            abort(429)
+        if now - _last_scan.get(token, -MIN_INTERVAL) < MIN_INTERVAL:
+            abort(429)
+        _last_scan[token] = now
+    if not _scan_slot.acquire(blocking=False):
+        abort(429)
     try:
-        if 'file' not in request.files:
-            return jsonify({'error': 'No file provided'}), 400
-        
-        file = request.files['file']
-        
-        if file.filename == '':
-            return jsonify({'error': 'No file selected'}), 400
-        
-        if not allowed_file(file.filename):
-            return jsonify({'error': 'File type not allowed'}), 400
-        
-        # Save file securely
-        filename = secure_filename(file.filename)
-        unique_filename = f"{uuid.uuid4()}_{filename}"
-        filepath = os.path.join(UPLOAD_FOLDER, unique_filename)
-        file.save(filepath)
-        
-        # Check file size
-        if os.path.getsize(filepath) > MAX_FILE_SIZE:
-            os.remove(filepath)
-            return jsonify({'error': 'File too large (max 32MB)'}), 400
-        
-        # Run VirusTotal scan
-        result = run_scan(filename, ['virustotal_file'], file_path=filepath)
-        
-        # Clean up file after scan
-        try:
-            os.remove(filepath)
-        except:
-            pass
-        
-        return jsonify({
-            'status': 'completed',
-            'findings': result['findings'],
-            'score': result['score'],
-            'pdf_path': result.get('pdf_path')
-        })
-    
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        result = scan(request.form.get("target", ""), current_app.config["SCAN_SCOPE"])
+    except ScanError as exc:
+        return render_template("index.html", token=token, error=str(exc), allowed=sorted(current_app.config["SCAN_SCOPE"])), 400
+    finally:
+        _scan_slot.release()
+    report_id = secrets.token_urlsafe(24)
+    with _lock:
+        _reports[token] = (now, report_id, pdf_report(result))
+    return render_template("index.html", token=token, allowed=sorted(current_app.config["SCAN_SCOPE"]),
+                           result=result, report_id=report_id)
 
-@main.route('/download/<filename>')
-def download(filename):
-    try:
-        filepath = os.path.join('app/static/reports', filename)
-        return send_file(filepath, as_attachment=True)
-    except Exception as e:
-        return jsonify({'error': str(e)}), 404
+
+@main.route("/download/<report_id>")
+def download(report_id):
+    token = session.get("token")
+    with _lock:
+        prune(time.monotonic())
+        record = _reports.get(token)
+    if not record or not hmac.compare_digest(record[1], report_id):
+        abort(404)
+    return send_file(io.BytesIO(record[2]), mimetype="application/pdf", as_attachment=True,
+                     download_name="cyber-hygiene-report.pdf")

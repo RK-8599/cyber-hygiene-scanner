@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
+"""Run the single-operator development UI on loopback only."""
 from app import create_app
 
-app = create_app()
-
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+if __name__ == "__main__":
+    create_app().run(host="127.0.0.1", port=5000, debug=False)
