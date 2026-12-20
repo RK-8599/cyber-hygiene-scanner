@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">← Dashboard</a>
+<header><p class="eyebrow">WORKSPACE / {{ g.role|upper }}</p><h1>Assessment history</h1>
+<p>Latest {{ rows|length }} records · UTC · Changes compare the same source, origin and label. Compare equivalent checks only.</p>
+{% if asset %}<a href="/history">Clear filter</a>{% endif %}</header>
+{% for row in rows %}
+<section class="panel">
+<div class="summary"><div><p>{{row.created}} · {{row.state}} · {{row.actor}}</p>
+<h2><a href="{{ url_for('workspace.timeline',asset=row.asset) }}">{{row.asset}}</a></h2></div>
+<strong class="score">{{row.report.score}}<small>/100 {% if row.delta is not none %}({{ '%+d'|format(row.delta) }}){% endif %}</small></strong></div>
+<meter min="0" max="100" value="{{row.report.score}}" aria-label="Score"></meter>
+<details><summary>{{ priorities(row.report)|length }} checks to review</summary>
+{% for finding in priorities(row.report) %}<p><b>{{ finding.check }}</b> · {{ finding.recommendation }}</p>{% endfor %}
+<p>{{row.report.limitations}}</p></details>
+<p><a href="/history/{{row.id}}/evidence">Print evidence report</a> · <a href="/api/v1/history/{{row.id}}">JSON</a></p>
+{% if g.role != 'viewer' %}
+<form method="post" action="/history/{{row.id}}" class="row">
+<input type="hidden" name="token" value="{{ token }}">
+<select aria-label="Remediation state" name="state">{% for state in ['open','in progress','resolved','accepted'] %}<option {% if row.state==state %}selected{% endif %}>{{state}}</option>{% endfor %}</select>
+<button>Update</button></form>
+{% if g.role=='admin' %}<details><summary>Remove record</summary><form action="/history/{{row.id}}" method="post"><input type="hidden" name="token" value="{{ token }}"><button name="state" value="delete">Delete permanently</button></form></details>{% endif %}
+{% endif %}
+</section>
+{% else %}<p>No matching assessments. Try the offline example from the dashboard.</p>{% endfor %}
+{% endblock %}

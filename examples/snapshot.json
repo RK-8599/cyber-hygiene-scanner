@@ -1,0 +1,13 @@
+{
+  "origin": "https://demo.example",
+  "label": "account",
+  "tls_verified": true,
+  "headers": {
+    "Strict-Transport-Security": "max-age=31536000",
+    "X-Content-Type-Options": "nosniff"
+  },
+  "spf": "v=spf1 -all",
+  "dmarc": "v=DMARC1; p=none",
+  "mx": "0 .",
+  "caa": "0 issue \"ca.example\""
+}

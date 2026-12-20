@@ -4,6 +4,10 @@ A self-hosted, defensive website configuration assessment tool for developers, s
 
 > Authorization required. Assess only sites you own or have explicit permission to assess. This project is a baseline hygiene checker, **not** an OWASP certification, penetration test, or proof of security.
 
+## Local team workspace
+
+[Set up shared history, role-based access and scheduled offline reviews](WORKSPACE.md). Use the snapshot worker to review supplied configuration evidence from multiple pages, including protected pages, without sharing credentials. Compare scores, track remediation, print evidence sheets and read results through the local API.
+
 ## Features
 
 - Single-read HTTP HEAD request to explicitly authorized public origins.
@@ -55,7 +59,7 @@ python run.py
 
 Open `http://127.0.0.1:5000`. On PowerShell, set the variable with `$env:CYBERHYGIENE_ALLOWED_ORIGINS = "https://your-owned-domain.example"`. Multiple comma-separated origins are supported. No scan is possible with an empty scope.
 
-**Keep the dashboard on loopback.** This is a single-operator local tool, not a multi-user or public scanning service. Do not publish the Flask development server or put it behind a reverse proxy.
+**Keep the dashboard on loopback.** The default mode is single-operator. Optional accounts share one local workspace. Do not publish the Flask development server or put it behind a reverse proxy.
 
 ## Command line
 
@@ -100,7 +104,7 @@ The score is the passing weight divided by the applicable total, multiplied by 1
 * Only standard HTTP(S) ports; no credentials, paths, query strings or private/reserved/non-unicast addresses.
 * DNS answers are checked and one address is pinned to reduce rebinding risk. Standard TLS verification uses the original hostname.
 * The server sends a HEAD request to the root, never follows redirects, submits forms, uploads files or invokes network scanning tools.
-* The web UI binds to 127.0.0.1, validates local Host headers, requires a session CSRF token and confirmation, limits scan concurrency and stores reports briefly in process memory.
+* The web UI binds to 127.0.0.1, validates local Host headers, requires a session CSRF token and confirmation, limits scan concurrency and keeps PDF downloads briefly in memory. Opt-in history retains results until deletion.
 * Operate only in authorized environments. DNS and network activity can be logged by the target. The per-socket timeout is not an overall execution deadline.
 * No reports or credentials should be checked into git. See [SECURITY.md](SECURITY.md).
 

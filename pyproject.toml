@@ -14,7 +14,11 @@ dynamic = ["dependencies"]
 [project.urls]
 Repository = "https://github.com/yahya-n/cyber-hygiene-scanner"
 
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
 [project.scripts]
+hygiene-worker = "cyber_hygiene.worker:main"
 cyber-hygiene = "cyber_hygiene.cli:main"
 
 [tool.setuptools]

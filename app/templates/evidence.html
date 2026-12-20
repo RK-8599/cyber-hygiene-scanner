@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/history">← History</a>
+<p class="eyebrow">{{row.created}} · {{row.state}}</p>
+<h1>Configuration evidence</h1><h2>{{row.asset}}</h2>
+<p>{{row.report.limitations}}</p>
+<p>For manual review only. These observations do not establish compliance or test control effectiveness.</p>
+{% for item in row.report.findings %}
+<section class="panel"><h2>{{item.check}} · {{item.status}}</h2>
+<p>{{item.recommendation}}</p>
+{% if item.check in ['HTTPS transport','Certificate validity window','Strict-Transport-Security'] %}
+<p>Transport protection · Review with OWASP cryptographic failures, ISO 27001 cryptography controls and PCI DSS transmission protection where applicable. Confirm data flows and certificate trust separately.</p>
+{% else %}
+<p>Configuration management · Review with OWASP security misconfiguration, ISO 27001 configuration management and PCI DSS secure configuration where applicable. Attach the approved baseline and exception records.</p>
+{% endif %}</section>
+{% endfor %}{% endblock %}
