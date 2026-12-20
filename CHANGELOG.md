@@ -3,6 +3,8 @@
 ## Unreleased — 0.2.0 candidate
 
 ### Added
+- Installable CLI, synthetic offline example, v1 report schema, Docker CLI and local report validation action.
+- Coverage checks, distribution builds and tracked artifact checks in CI.
 - Explicit origin scope, public DNS checks and pinned validated network destinations.
 - Read-only checks with transparent weights, JSON CLI and in-memory PDF reporting.
 - Local dashboard hardening, CSRF validation, short-lived session-bound reports and basic request limits.

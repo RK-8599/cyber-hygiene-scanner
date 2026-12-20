@@ -14,6 +14,26 @@ A self-hosted, defensive website configuration assessment tool for developers, s
 - Session-bound, expiring dashboard reports, no public report directory.
 - Automated tests using mocks; no live scans in CI.
 
+## Try it offline
+
+[![CI](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml)
+
+From a checkout in a Python 3.11 or 3.12 virtual environment, run
+
+```sh
+python -m pip install .
+cyber-hygiene --demo
+```
+
+The synthetic response scores **68/100** (65 of 95 applicable points, rounded). It includes HTTPS, HSTS, clickjacking protection and MIME protection. The remaining 30 points cover CSP, Referrer Policy and Permissions Policy. No DNS or HTTP calls are made in demo mode. [View the full example](examples/demo.json) or [inspect the v1 schema](app/report-v1.json).
+
+For a disposable CLI container, build once with network access and run the demo offline.
+
+```sh
+docker build -t hygiene .
+docker run --rm --network none hygiene --demo
+```
+
 ## Quick start
 
 Requires Python 3.11 or 3.12. Clone the repository and install:
@@ -46,6 +66,20 @@ python -m app.cli https://your-owned-domain.example --authorized
 python -m app.cli https://your-owned-domain.example --authorized --pdf ./report.pdf
 ```
 
+## Check reports in GitHub Actions
+
+After checking out this repository, use the local action on a trusted runner. For other projects replace `./` with `yahya-n/cyber-hygiene-scanner@<reviewed-commit-sha>`. The action installs its validator, then reads a local file without contacting the target.
+
+```yaml
+- uses: ./
+  with:
+    report: examples/demo.json
+    minimum: "68"
+    allow-demo: "true"
+```
+
+For real reports, omit `allow-demo` and pass a private, freshly generated file. The action validates the schema, recomputes the weighted score and checks the threshold. It cannot authenticate the report or prove a site is safe. Never commit live reports.
+
 ## Scope and interpretation
 
 | Check | Weight | Meaning |
@@ -73,6 +107,7 @@ The score is the passing weight divided by the applicable total, multiplied by 1
 ## Development
 
 ```sh
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 python -m compileall -q app run.py
 ```

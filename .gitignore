@@ -11,3 +11,15 @@ app/static/reports/
 app/uploads/
 reports/
 *.pdf
+
+dist/
+build/
+*.egg-info/
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+report.json
+scan-result*.json
+htmlcov/

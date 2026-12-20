@@ -5,20 +5,38 @@ import os
 import sys
 from pathlib import Path
 
-from .scanner import ScanError, normalize_origin, scan
+from .scanner import ScanError, normalize_origin, scan, inspect_headers, score
+
+
+def demo():
+    origin = "https://demo.example"
+    findings = inspect_headers(origin, [
+        ("Strict-Transport-Security", "max-age=31536000"),
+        ("X-Content-Type-Options", "nosniff"),
+        ("X-Frame-Options", "DENY"),
+    ])
+    return {"schema_version": "1", "mode": "demo", "origin": origin,
+            "http_status": 200, "score": score(findings), "findings": findings,
+            "limitations": "Synthetic example only. No network request or TLS verification occurred."}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("origin", help="Explicit HTTP(S) origin")
+    parser.add_argument("origin", nargs="?", help="Explicit HTTP(S) origin")
     parser.add_argument("--authorized", action="store_true", help="Confirm authorization")
     parser.add_argument("--pdf", type=Path, help="Optional local PDF path; existing files are not overwritten")
+    parser.add_argument("--demo", action="store_true", help="Generate a synthetic report offline")
     args = parser.parse_args(argv)
-    if not args.authorized:
-        parser.error("--authorized is required")
+    if args.demo and (args.origin or args.authorized):
+        parser.error("--demo cannot be combined with a target or --authorized")
+    if not args.demo and not (args.origin and args.authorized):
+        parser.error("an origin and --authorized are required")
     try:
-        scope = {normalize_origin(item.strip()) for item in os.environ.get("CYBERHYGIENE_ALLOWED_ORIGINS", "").split(",") if item.strip()}
-        result = scan(args.origin, scope)
+        if args.demo:
+            result = demo()
+        else:
+            scope = {normalize_origin(item.strip()) for item in os.environ.get("CYBERHYGIENE_ALLOWED_ORIGINS", "").split(",") if item.strip()}
+            result = scan(args.origin, scope)
         if args.pdf:
             from .report import pdf_report
             with args.pdf.open("xb") as output:

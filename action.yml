@@ -1,0 +1,30 @@
+name: Validate hygiene report
+description: Check a local v1 JSON report and enforce a minimum score offline
+inputs:
+  report:
+    description: Path to a JSON report
+    required: true
+  minimum:
+    description: Minimum passing score from 0 to 100
+    default: "0"
+  allow-demo:
+    description: Accept synthetic reports for examples only
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        REPORT: ${{ inputs.report }}
+        MINIMUM: ${{ inputs.minimum }}
+        ALLOW_DEMO: ${{ inputs.allow-demo }}
+      run: |
+        set -eu
+        envdir="$(mktemp -d)"
+        trap 'rm -rf "$envdir"' EXIT
+        python -m venv "$envdir"
+        "$envdir/bin/python" -m pip install jsonschema==4.26.0
+        "$envdir/bin/python" "$GITHUB_ACTION_PATH/scripts/validate.py"
