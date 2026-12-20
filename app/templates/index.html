@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <header><p class="eyebrow">CYBER HYGIENE</p><h1>Website security assessment</h1><p>Read-only security header and HTTPS checks for sites you are authorized to assess.</p></header>
+{% if g.db %}<a class="button" href="/history">History &amp; remediation →</a>{% endif %}
+{% if g.role != "viewer" %}
 <section class="panel">
   <h2>New assessment</h2>
   {% if not allowed %}<p class="notice">No targets are configured. Set <code>CYBERHYGIENE_ALLOWED_ORIGINS</code> before launching the local server.</p>{% endif %}
@@ -14,7 +16,9 @@
     <label class="check"><input type="checkbox" name="authorized" value="yes" required> I own or have explicit permission to assess this site.</label>
     <button type="submit" {% if not allowed %}disabled{% endif %}>Run assessment</button>
   </form>
+  <form action="/demo" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="outline">Try offline example</button></form>
 </section>
+{% endif %}
 {% if result %}
 <section class="panel">
   <div class="summary"><div><h2>{{ result.origin }}</h2><p>HTTP {{ result.http_status }} · Header hygiene score</p></div><strong class="score">{{ result.score }}<small>/100</small></strong></div>
@@ -25,5 +29,5 @@
   <a class="button" href="{{ url_for('main.download', report_id=report_id) }}">Download PDF report</a>
 </section>
 {% endif %}
-<footer>Local operator interface · No public scanning service · Reports expire after 15 minutes</footer>
+<footer>Local workspace · PDF links expire after 15 minutes · {% if g.db %}Shared history enabled{% else %}History disabled{% endif %}</footer>
 {% endblock %}

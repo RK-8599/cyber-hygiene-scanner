@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyber-hygiene-scanner"
+version = "0.2.0"
+description = "Local HTTP header hygiene reports for authorized websites"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/yahya-n/cyber-hygiene-scanner"
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
+[project.scripts]
+hygiene-dashboard = "cyber_hygiene.server:main"
+hygiene-worker = "cyber_hygiene.worker:main"
+cyber-hygiene = "cyber_hygiene.cli:main"
+
+[tool.setuptools]
+packages = ["cyber_hygiene"]
+
+[tool.setuptools.package-dir]
+cyber_hygiene = "app"
+
+[tool.setuptools.package-data]
+cyber_hygiene = ["static/*.css", "templates/*.html", "*.json"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Evaluate a local hygiene snapshot
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/hygiene/worker.env
+ExecStart=%h/.local/share/hygiene/venv/bin/hygiene-worker %h/.config/hygiene/snapshot.json --save
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=60
+StandardOutput=null

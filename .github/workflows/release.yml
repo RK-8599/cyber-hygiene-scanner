@@ -1,0 +1,71 @@
+name: Publish 0.2.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publish-0.2.0
+jobs:
+  build:
+    if: github.repository == 'yahya-n/cyber-hygiene-scanner' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release Cyber Hygiene Scanner 0.2.0'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install -r requirements-dev.txt twine
+          python scripts/check_tree.py
+          python -m unittest discover -s tests
+          python -m build
+          twine check --strict dist/*
+          python scripts/check_release.py dist
+          python -m pip install dist/*.whl
+          cyber-hygiene --demo | diff -u examples/demo.json -
+          test -f dist/cyber_hygiene_scanner-0.2.0-py3-none-any.whl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-release
+          path: dist/*
+          if-no-files-found: error
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-release
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v0.2.0 >/dev/null 2>&1; then
+            test "$(gh api "repos/$GH_REPO/git/ref/tags/v0.2.0" --jq .object.sha)" = "$GITHUB_SHA"
+            gh release download v0.2.0 -p SHA256SUMS
+            sha256sum --check SHA256SUMS
+          else
+            sha256sum dist/* > SHA256SUMS
+            gh release create v0.2.0 dist/* SHA256SUMS --target "$GITHUB_SHA" \
+              --title "Cyber Hygiene Scanner 0.2.0" \
+              --notes "First public release for Python 3.11 and 3.12. Install the wheel, then run cyber-hygiene --demo for an offline example. Includes a local dashboard, shared history, scheduled snapshot reviews and optional notifications. Keep the dashboard private. Only assess authorized sites. No independent security audit or compliance certification is claimed."
+          fi
+  pypi:
+    needs: github-release
+    environment: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-release
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

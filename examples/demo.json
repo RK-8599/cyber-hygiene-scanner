@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "mode": "demo",
+  "origin": "https://demo.example",
+  "http_status": 200,
+  "score": 68,
+  "findings": [
+    {
+      "check": "HTTPS transport",
+      "status": "pass",
+      "recommendation": "Serve the site over HTTPS with a valid certificate.",
+      "weight": 25
+    },
+    {
+      "check": "Strict-Transport-Security",
+      "status": "pass",
+      "recommendation": "Set a positive HSTS max-age after validating HTTPS readiness.",
+      "weight": 15
+    },
+    {
+      "check": "Content-Security-Policy",
+      "status": "review",
+      "recommendation": "Define and test a restrictive Content Security Policy.",
+      "weight": 20
+    },
+    {
+      "check": "Clickjacking protection",
+      "status": "pass",
+      "recommendation": "Define frame-ancestors or an appropriate X-Frame-Options policy.",
+      "weight": 15
+    },
+    {
+      "check": "X-Content-Type-Options",
+      "status": "pass",
+      "recommendation": "Use X-Content-Type-Options: nosniff.",
+      "weight": 10
+    },
+    {
+      "check": "Referrer-Policy",
+      "status": "review",
+      "recommendation": "Set a privacy-conscious policy such as strict-origin-when-cross-origin.",
+      "weight": 5
+    },
+    {
+      "check": "Permissions-Policy",
+      "status": "review",
+      "recommendation": "Restrict browser features to those needed by the application.",
+      "weight": 5
+    }
+  ],
+  "limitations": "Synthetic example only. No network request or TLS verification occurred."
+}

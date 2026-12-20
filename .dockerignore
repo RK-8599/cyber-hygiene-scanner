@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!requirements.txt
+!README.md
+!LICENSE
+!app/
+app/static/reports/
+app/uploads/
+**/*.pdf
+**/__pycache__/
+**/.env*

@@ -128,7 +128,8 @@ def scan(origin: str, allowed_origins: set[str]) -> dict:
         connection.request("HEAD", "/", headers={"User-Agent": USER_AGENT, "Accept": "*/*", "Connection": "close"})
         response = connection.getresponse()
         findings = inspect_headers(origin, response.getheaders())
-        return {"origin": origin, "http_status": response.status,
+        return {"schema_version": "1", "mode": "live",
+                "origin": origin, "http_status": response.status,
                 "score": score(findings), "findings": findings,
                 "limitations": "Header presence is not proof of security or OWASP compliance; redirects are not followed."}
     except (OSError, http.client.HTTPException):
