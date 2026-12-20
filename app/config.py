@@ -1,11 +1,14 @@
+"""Runtime configuration. Secrets and target authorization stay outside git."""
 import os
-from dotenv import load_dotenv
+import secrets
 
-load_dotenv()
 
 class Config:
-    SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
-    VIRUSTOTAL_API_KEY = os.getenv('VIRUSTOTAL_API_KEY')
-    REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
-    UPLOAD_FOLDER = 'app/static/reports'
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max
+    SECRET_KEY = os.environ.get("CYBERHYGIENE_SECRET_KEY") or secrets.token_hex(32)
+    ALLOWED_ORIGINS = os.environ.get("CYBERHYGIENE_ALLOWED_ORIGINS", "")
+    MAX_CONTENT_LENGTH = 8 * 1024
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Strict"
+    TRUSTED_HOSTS = ["localhost", "127.0.0.1"]
+    DEBUG = False
+    TESTING = False
