@@ -1,17 +1,39 @@
 # Cyber Hygiene Scanner
 
-A self-hosted, defensive website configuration assessment tool for developers, small businesses, and authorized security teams. Version 0.2.0 focuses on reproducible, read-only HTTP checks with clear remediation advice rather than exploit testing.
+[![PyPI](https://img.shields.io/pypi/v/cyber-hygiene-scanner)](https://pypi.org/project/cyber-hygiene-scanner/)
+[![CI](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-287d65)](LICENSE)
 
-> Authorization required. Assess only sites you own or have explicit permission to assess. This project is a baseline hygiene checker, **not** an OWASP certification, penetration test, or proof of security.
+Review HTTP security headers before a deployment. Get a weighted score, a recommendation for each check, and a JSON or PDF report you can keep locally.
 
-## Install
+## Try the offline demo
 
-Use a Python 3.11 or 3.12 virtual environment. From the [release page](https://github.com/yahya-n/cyber-hygiene-scanner/releases/tag/v0.2.0), download the wheel and run
+Use a Python 3.11 or 3.12 virtual environment. Installation downloads the package. The demo uses synthetic data and makes no network requests.
 
 ```sh
-python -m pip install cyber_hygiene_scanner-0.2.0-py3-none-any.whl
+python -m pip install cyber-hygiene-scanner
 cyber-hygiene --demo
 ```
+
+Already use [uv](https://docs.astral.sh/uv/)? Try the published version in an isolated environment.
+
+```sh
+uvx --python 3.12 --from cyber-hygiene-scanner==0.2.0 cyber-hygiene --demo
+```
+
+**Expected result for v0.2.0 · 68/100**. Four checks pass. These three account for the remaining 30 of 95 applicable points.
+
+| Check to review | Weight | What to decide |
+| --- | ---: | --- |
+| Content-Security-Policy | 20 | Which sources should the browser allow? |
+| Referrer-Policy | 5 | How much URL information should other sites receive? |
+| Permissions-Policy | 5 | Which browser features does the page need? |
+
+[Read the full example without installing](examples/demo.json) · [Share demo feedback](https://github.com/yahya-n/cyber-hygiene-scanner/issues/new?template=feedback.yml) · [Browse starter issues](https://github.com/yahya-n/cyber-hygiene-scanner/labels/good%20first%20issue)
+
+**What would you do after seeing the score?** Tell us which recommendation you could act on and which needs a better example. Please keep feedback public-safe and use synthetic data. If you find the project useful, a GitHub star helps others discover it.
+
+Only check sites you own or have permission to assess. Header checks cannot establish that a site is secure or compliant.
 
 ## Local team workspace
 
@@ -27,18 +49,7 @@ cyber-hygiene --demo
 - Session-bound, expiring dashboard reports, no public report directory.
 - Automated tests using mocks; no live scans in CI.
 
-## Try it offline
-
-[![CI](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/yahya-n/cyber-hygiene-scanner/actions/workflows/ci.yml)
-
-From a checkout in a Python 3.11 or 3.12 virtual environment, run
-
-```sh
-python -m pip install .
-cyber-hygiene --demo
-```
-
-The synthetic response scores **68/100** (65 of 95 applicable points, rounded). It includes HTTPS, HSTS, clickjacking protection and MIME protection. The remaining 30 points cover CSP, Referrer Policy and Permissions Policy. No DNS or HTTP calls are made in demo mode. [View the full example](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/examples/demo.json) or [inspect the v1 schema](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/app/report-v1.json).
+## Docker demo
 
 For a disposable CLI container, build once with network access and run the demo offline.
 
@@ -47,7 +58,7 @@ docker build -t hygiene .
 docker run --rm --network none hygiene --demo
 ```
 
-## Quick start
+## Run the dashboard from source
 
 Requires Python 3.11 or 3.12. Clone the repository and install:
 
@@ -66,7 +77,7 @@ export CYBERHYGIENE_ALLOWED_ORIGINS="https://your-owned-domain.example"
 python run.py
 ```
 
-Open `http://127.0.0.1:5000`. On PowerShell, set the variable with `$env:CYBERHYGIENE_ALLOWED_ORIGINS = "https://your-owned-domain.example"`. Multiple comma-separated origins are supported. No scan is possible with an empty scope.
+Open `http://127.0.0.1:5000`. On PowerShell, set the variable with `$env:CYBERHYGIENE_ALLOWED_ORIGINS = "https://your-owned-domain.example"`. Multiple comma-separated origins are supported. Leave the allowlist empty to use only the offline demo.
 
 **Keep the dashboard on loopback.** The default mode is single-operator. Optional accounts share one local workspace. Do not publish the Flask development server or put it behind a reverse proxy.
 
@@ -117,7 +128,11 @@ The score is the passing weight divided by the applicable total, multiplied by 1
 * Operate only in authorized environments. DNS and network activity can be logged by the target. The per-socket timeout is not an overall execution deadline.
 * No reports or credentials should be checked into git. See [SECURITY.md](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/SECURITY.md).
 
-## Development
+## Contribute
+
+Start with the [contributor guide](CONTRIBUTING.md). Pick an open [good first issue](https://github.com/yahya-n/cyber-hygiene-scanner/labels/good%20first%20issue) or [report a bug](https://github.com/yahya-n/cyber-hygiene-scanner/issues/new?template=bug.yml) using synthetic data.
+
+### Run the tests
 
 ```sh
 python -m pip install -r requirements-dev.txt

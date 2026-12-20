@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible problem with synthetic data.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "For vulnerabilities, follow SECURITY.md instead. Do not post real targets, reports, secrets or private data."
+  - type: input
+    id: versions
+    attributes:
+      label: Operating system, Python version and package version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this using the offline demo or a mock?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true

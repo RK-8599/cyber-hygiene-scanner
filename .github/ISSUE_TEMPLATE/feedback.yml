@@ -1,0 +1,25 @@
+name: Demo feedback
+description: Tell us where you got stuck or what you would use again.
+title: "[Demo] "
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Use only the synthetic demo. Leave out domains, reports, screenshots, credentials and personal information. For security concerns, follow SECURITY.md."
+  - type: dropdown
+    id: path
+    attributes:
+      label: How did you try the demo?
+      options: [pip, uvx, Docker, "Local dashboard", "Source checkout", "Read the example only"]
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What were you trying to do, and what happened?
+      description: A short description is enough. If setup failed, include your operating system and Python version.
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: What would make this useful in your next project?
