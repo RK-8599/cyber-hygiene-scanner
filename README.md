@@ -1,12 +1,21 @@
 # Cyber Hygiene Scanner
 
-A self-hosted, defensive website configuration assessment tool for developers, small businesses, and authorized security teams. The current release candidate focuses on reproducible, read-only HTTP checks with clear remediation advice rather than exploit testing.
+A self-hosted, defensive website configuration assessment tool for developers, small businesses, and authorized security teams. Version 0.2.0 focuses on reproducible, read-only HTTP checks with clear remediation advice rather than exploit testing.
 
 > Authorization required. Assess only sites you own or have explicit permission to assess. This project is a baseline hygiene checker, **not** an OWASP certification, penetration test, or proof of security.
 
+## Install
+
+Use a Python 3.11 or 3.12 virtual environment. From the [release page](https://github.com/yahya-n/cyber-hygiene-scanner/releases/tag/v0.2.0), download the wheel and run
+
+```sh
+python -m pip install cyber_hygiene_scanner-0.2.0-py3-none-any.whl
+cyber-hygiene --demo
+```
+
 ## Local team workspace
 
-[Set up shared history, role-based access and scheduled offline reviews](WORKSPACE.md). Use the snapshot worker to review supplied configuration evidence from multiple pages, including protected pages, without sharing credentials. Compare scores, track remediation, print evidence sheets and read results through the local API.
+[Set up shared history, role-based access and scheduled offline reviews](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/WORKSPACE.md). Use the snapshot worker to review supplied configuration evidence from multiple pages, including protected pages, without sharing credentials. Compare scores, track remediation, print evidence sheets and read results through the local API.
 
 ## Features
 
@@ -29,7 +38,7 @@ python -m pip install .
 cyber-hygiene --demo
 ```
 
-The synthetic response scores **68/100** (65 of 95 applicable points, rounded). It includes HTTPS, HSTS, clickjacking protection and MIME protection. The remaining 30 points cover CSP, Referrer Policy and Permissions Policy. No DNS or HTTP calls are made in demo mode. [View the full example](examples/demo.json) or [inspect the v1 schema](app/report-v1.json).
+The synthetic response scores **68/100** (65 of 95 applicable points, rounded). It includes HTTPS, HSTS, clickjacking protection and MIME protection. The remaining 30 points cover CSP, Referrer Policy and Permissions Policy. No DNS or HTTP calls are made in demo mode. [View the full example](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/examples/demo.json) or [inspect the v1 schema](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/app/report-v1.json).
 
 For a disposable CLI container, build once with network access and run the demo offline.
 
@@ -106,7 +115,7 @@ The score is the passing weight divided by the applicable total, multiplied by 1
 * The server sends a HEAD request to the root, never follows redirects, submits forms, uploads files or invokes network scanning tools.
 * The web UI binds to 127.0.0.1, validates local Host headers, requires a session CSRF token and confirmation, limits scan concurrency and keeps PDF downloads briefly in memory. Opt-in history retains results until deletion.
 * Operate only in authorized environments. DNS and network activity can be logged by the target. The per-socket timeout is not an overall execution deadline.
-* No reports or credentials should be checked into git. See [SECURITY.md](SECURITY.md).
+* No reports or credentials should be checked into git. See [SECURITY.md](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/SECURITY.md).
 
 ## Development
 
@@ -116,8 +125,8 @@ python -m unittest discover -s tests -v
 python -m compileall -q app run.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/CONTRIBUTING.md), [ROADMAP.md](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/ROADMAP.md) and [CHANGELOG.md](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/CHANGELOG.md).
 
 ## License
 
-MIT, subject to verification that all incorporated material can be licensed by the repository owner. See [LICENSE](LICENSE).
+Released under the [MIT license](https://github.com/yahya-n/cyber-hygiene-scanner/blob/v0.2.0/LICENSE). Dependencies retain their own licenses.

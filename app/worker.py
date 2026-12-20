@@ -44,7 +44,9 @@ def post(url, payload, key=None, local=False):
     )
     if key:
         req.add_header("Authorization", "Bearer " + key)
-    with build_opener(ProxyHandler({}), NoRedirect()).open(req, timeout=15) as response:
+    with build_opener(ProxyHandler({}), NoRedirect()).open(
+        req, timeout=240 if local else 15
+    ) as response:
         return response.read(65536)
 
 
@@ -54,23 +56,29 @@ def explain(report):
     if not rules:
         return "No review items."
     prompt = (
-        "Draft a short remediation checklist in this order. Include manual checks for false positives. Do not assert compliance. Rules: "
+        "Draft a remediation checklist under 100 words in this order. Include manual checks for false positives. Do not assert compliance. Rules: "
         + ", ".join(rules)
     )
     result = post(
         os.environ["HYGIENE_MODEL_URL"],
         {
             "model": os.environ["HYGIENE_MODEL"],
+            "max_tokens": 512,
             "messages": [{"role": "user", "content": prompt}],
         },
         os.getenv("HYGIENE_MODEL_KEY"),
         True,
     )
-    return json.loads(result)["choices"][0]["message"]["content"][:4000]
+    content = json.loads(result)["choices"][0]["message"]["content"]
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("The model returned no draft")
+    return content[:4000]
 
 
 def notify(number, report):
     event = {"id": number, "score": report["score"], "reviews": len(priorities(report))}
+    if not (os.getenv("HYGIENE_WEBHOOK") or os.getenv("HYGIENE_SMTP_HOST")):
+        raise ValueError("No notification channel configured")
     if os.getenv("HYGIENE_WEBHOOK"):
         post(os.environ["HYGIENE_WEBHOOK"], event, os.getenv("HYGIENE_WEBHOOK_TOKEN"))
     if os.getenv("HYGIENE_SMTP_HOST"):
@@ -81,7 +89,7 @@ def notify(number, report):
         msg.set_content(json.dumps(event))
         with smtplib.SMTP_SSL(
             os.environ["HYGIENE_SMTP_HOST"],
-            465,
+            int(os.getenv("HYGIENE_SMTP_PORT", "465")),
             timeout=15,
             context=ssl.create_default_context(),
         ) as client:

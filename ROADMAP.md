@@ -1,12 +1,12 @@
 # Roadmap
 
-## Available on the release branch
+## Available in 0.2.0
 
 See [the workspace guide](WORKSPACE.md) for local snapshot review, optional shared history, accounts, integrations and limitations. The existing live assessment remains a single authorized root HEAD request.
 
-## Before publication
+## Follow-up work
 
-- Complete historical report remediation and license provenance review.
+- Keep historical reports out of distributions. Earlier Git commits retain these files.
 - Verify operator documentation with independent testers and collect genuine feedback.
 - Validate provider integrations in dedicated test accounts.
 

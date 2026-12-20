@@ -24,10 +24,10 @@ mkdir -p "$HOME/.local/share/hygiene"
 export HYGIENE_DATABASE="sqlite:///$HOME/.local/share/hygiene/history.sqlite"
 export HYGIENE_USERS="$(python -c 'import getpass,json; from werkzeug.security import generate_password_hash; print(json.dumps({"owner":{"role":"admin","hash":generate_password_hash(getpass.getpass("Owner password: "))}}))')"
 hygiene-worker examples/snapshot.json --save
-python run.py
+hygiene-dashboard
 ```
 
-Open http://127.0.0.1:5000 and sign in as owner. History shows the last 100 matching results. Select an asset for its timeline. Score changes require matching modes, origins, labels and check weights. Reports remain until deleted. The last editor replaces the original actor when status changes. Retain separate audit logs if required. Evidence sheets are printable prompts for human review. They do not certify compliance.
+Open http://127.0.0.1:8766 and sign in as owner. History shows the last 100 matching results. Select an asset for its timeline. Score changes require matching modes, origins, labels and check weights. Reports remain until deleted. The last editor replaces the original actor when status changes. Retain separate audit logs if required. Evidence sheets are printable prompts for human review. They do not certify compliance.
 
 Add entries to HYGIENE_USERS with unique usernames and Werkzeug scrypt hashes. Viewers can read history, operators can also run checks and update remediation, and admins can delete records. Restart after account changes. Close the browser profile to clear cached Basic credentials. Keep the database, backups and configuration private. To use PostgreSQL, install `python -m pip install '.[postgres]'` and use a dedicated empty database with a `postgresql+psycopg://` connection URL. Configure verified TLS for remote databases.
 
@@ -56,7 +56,7 @@ Stop using `systemctl --user disable --now hygiene.timer`. The user manager must
 ## Optional integrations
 
 - Add --explain to the worker to request a draft from an OpenAI-compatible chat completions endpoint. Set HYGIENE_MODEL_URL to the full HTTPS endpoint or loopback HTTP endpoint, HYGIENE_MODEL to the model ID and optionally HYGIENE_MODEL_KEY. Only review rule names enter the prompt. Review generated guidance manually. Drafts appear in stdout only and cannot affect the score.
-- Use --save --notify for an HTTPS HYGIENE_WEBHOOK with optional HYGIENE_WEBHOOK_TOKEN or authenticated SMTP over TLS on port 465 with HYGIENE_SMTP_HOST, HYGIENE_SMTP_USER, HYGIENE_SMTP_PASSWORD, HYGIENE_FROM and HYGIENE_TO. Only record ID, score and review count are sent. A delivery failure occurs after persistence. Do not retry blindly. No notifications run by default.
+- Use --save --notify for an HTTPS HYGIENE_WEBHOOK with optional HYGIENE_WEBHOOK_TOKEN or authenticated SMTP over TLS on port 465 (override with HYGIENE_SMTP_PORT) with HYGIENE_SMTP_HOST, HYGIENE_SMTP_USER, HYGIENE_SMTP_PASSWORD, HYGIENE_FROM and HYGIENE_TO. Only record ID, score and review count are sent. A delivery failure occurs after persistence. Do not retry blindly. No notifications run by default.
 - For a custom output format, register a trusted Python package entry point under hygiene.formatters. The callable receives a report dict and returns printable text. Select it with --formatter NAME. Installed plugins execute with the worker's privileges.
 - CI inventories the build environment using pip inspect. Dependabot configuration takes effect on the default branch. Enable GitHub dependency alerts separately. The tracked-file check covers common local artifacts and a few credential formats only.
 

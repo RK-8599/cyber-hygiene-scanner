@@ -1,0 +1,5 @@
+include LICENSE WORKSPACE.md CHANGELOG.md SECURITY.md ROADMAP.md CONTRIBUTING.md requirements*.txt run.py
+include examples/demo.json examples/snapshot.json
+include scripts/validate.py scripts/check_tree.py
+include deploy/hygiene.service deploy/hygiene.timer
+global-exclude *.pdf *.pyc *.db *.sqlite *.pem *.key .env
