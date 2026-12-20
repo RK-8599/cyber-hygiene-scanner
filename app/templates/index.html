@@ -3,9 +3,19 @@
 <header><p class="eyebrow">CYBER HYGIENE</p><h1>Website security assessment</h1><p>Read-only security header and HTTPS checks for sites you are authorized to assess.</p></header>
 {% if g.db %}<a class="button" href="/history">History &amp; remediation →</a>{% endif %}
 {% if g.role != "viewer" %}
+{% if not allowed %}
+<section class="panel">
+  <h2>Offline demo</h2>
+  <p class="notice">No assessment targets are configured. You can still explore the dashboard with synthetic example data. The offline demo makes no network requests and does not assess a real website.</p>
+  <form action="{{ url_for('main.sample') }}" method="post">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button type="submit">Try offline example</button>
+  </form>
+</section>
+{% endif %}
 <section class="panel">
   <h2>New assessment</h2>
-  {% if not allowed %}<p class="notice">No targets are configured. Set <code>CYBERHYGIENE_ALLOWED_ORIGINS</code> before launching the local server.</p>{% endif %}
+  {% if not allowed %}<p class="notice">Live assessment is disabled until you configure <code>CYBERHYGIENE_ALLOWED_ORIGINS</code>.</p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form action="{{ url_for('main.scan_site') }}" method="post">
     <input type="hidden" name="token" value="{{ token }}">
@@ -16,7 +26,9 @@
     <label class="check"><input type="checkbox" name="authorized" value="yes" required> I own or have explicit permission to assess this site.</label>
     <button type="submit" {% if not allowed %}disabled{% endif %}>Run assessment</button>
   </form>
-  <form action="/demo" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="outline">Try offline example</button></form>
+  {% if allowed %}
+  <form action="{{ url_for('main.sample') }}" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="outline" type="submit">Try offline example</button></form>
+  {% endif %}
 </section>
 {% endif %}
 {% if result %}

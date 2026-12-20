@@ -95,6 +95,47 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.app.test_client().get(url).status_code, 404)
         self.assertEqual(self.client.get("/static/reports/example.pdf").status_code, 404)
 
+    def test_empty_allowlist_promotes_offline_demo(self):
+        app = create_app({"TESTING": True, "ALLOWED_ORIGINS": ""})
+        client = app.test_client()
+        response = client.get("/")
+        self.assertEqual(response.status_code, 200)
+        with client.session_transaction() as session:
+            token = session["token"]
+        demo_response = client.post("/demo", data={"token": token})
+        self.assertEqual(demo_response.status_code, 200)
+        self.assertIn(b">68<", demo_response.data)
+        demo_position = response.data.index(b"Offline demo")
+        assessment_position = response.data.index(b"New assessment")
+        self.assertLess(demo_position, assessment_position)
+        self.assertIn(b"synthetic example data", response.data)
+        self.assertIn(b"makes no network requests", response.data)
+        self.assertIn(b'name="target" required disabled', response.data)
+        self.assertIn(b"Run assessment</button>", response.data)
+        self.assertIn(b"disabled", response.data)
+
+    def test_empty_allowlist_keeps_demo_unavailable_to_viewers(self):
+        from werkzeug.security import generate_password_hash
+
+        app = create_app({
+            "TESTING": True,
+            "ALLOWED_ORIGINS": "",
+            "USERS": {
+                "viewer": {
+                    "role": "viewer",
+                    "hash": generate_password_hash("test", method="scrypt:1024:8:1"),
+                }
+            },
+        })
+        client = app.test_client()
+        response = client.get("/", auth=("viewer", "test"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b"Offline demo", response.data)
+        self.assertEqual(
+            client.post("/demo", data={"token": "irrelevant"}, auth=("viewer", "test")).status_code,
+            403,
+        )
+
     def test_response_headers(self):
         response = self.client.get("/")
         self.assertEqual(response.headers["Cache-Control"], "no-store")
