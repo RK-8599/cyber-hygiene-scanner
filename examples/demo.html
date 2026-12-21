@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cyber Hygiene Scanner | Offline walkthrough</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101820;color:#e6eef3}
+*{box-sizing:border-box}body{margin:0}main{max-width:960px;margin:auto;padding:42px 20px}h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.035em;margin:.3rem 0}.eyebrow{font-size:.8rem;letter-spacing:.12em;color:#6ee7c5;font-weight:700}p{line-height:1.55;color:#b5c5d0}a{color:#6ee7c5;text-underline-offset:3px}.panel{background:#17232d;border:1px solid #344956;border-radius:16px;padding:22px;margin:20px 0}.top{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.score{font-size:3.1rem;font-weight:750;color:#6ee7c5;letter-spacing:-.05em}.score small{font-size:1.2rem;color:#a9bac5}.meter{height:10px;background:#344956;border-radius:10px;overflow:hidden}#fill{height:100%;background:#6ee7c5;width:68%}.checks{list-style:none;padding:0;margin:20px 0 0}.checks li{border-top:1px solid #344956;display:grid;grid-template-columns:80px 1fr;gap:12px;padding:16px 0}.checks h3{margin:0;font-size:1rem}.checks p{margin:.3rem 0}.pass{color:#6ee7c5}.review{color:#ffce83}.status{text-transform:uppercase;font-size:.77rem;font-weight:700;align-self:start}.control{display:flex;align-items:center;gap:10px;color:#e6eef3;margin-top:10px}.control input{width:18px;height:18px;accent-color:#6ee7c5}button{font:inherit;font-weight:650;color:#10271e;background:#6ee7c5;border:0;border-radius:8px;padding:10px 15px;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffce83;outline-offset:4px}.warning{border-left:3px solid #ffce83;padding:8px 12px;background:#273541}.footer{font-size:.9rem}
+@media(max-width:520px){main{padding:28px 14px}.panel{padding:16px}.checks li{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">CYBER HYGIENE SCANNER / OFFLINE DEMO</p><h1>Review a security report</h1><p>Try a synthetic report from the open-source CLI. Explore how the weighted score changes when you mark a recommendation as addressed.</p></header>
+<section class="panel">
+<div class="top"><div><h2>Sample header hygiene</h2><p>demo.example · Fixture only</p></div><div class="score" aria-live="polite"><span id="score">68</span><small>/100</small></div></div>
+<div class="meter" aria-hidden="true"><div id="fill"></div></div>
+<p id="summary" aria-live="polite">4 checks pass; 3 need review.</p>
+<p class="warning">Simulation only. No website is scanned, no network requests are made, and selecting an item does not actually secure a website. Only use live assessments on authorized targets.</p>
+<ul id="checks" class="checks"></ul>
+<noscript><p>JavaScript is needed for the what-if controls. The original fixture score is 68/100. Its review items are Content-Security-Policy, Referrer-Policy and Permissions-Policy.</p></noscript>
+<button id="reset" type="button">Reset sample</button>
+</section>
+<section class="panel">
+<h2>Try the actual tool</h2><p>In an isolated Python 3.11 or 3.12 environment, install the package, then run the synthetic demo.</p>
+<pre>python -m pip install cyber-hygiene-scanner
+cyber-hygiene --demo</pre>
+<p>The CLI emits JSON; optional PDF and a local dashboard are available. The score is based on observed headers, not a comprehensive security assessment.</p>
+<p><a href="https://github.com/yahya-n/cyber-hygiene-scanner">Source and installation guide</a> · <a href="https://github.com/yahya-n/cyber-hygiene-scanner/issues/new?template=feedback.yml">Share demo feedback</a></p>
+</section>
+<p class="footer">MIT-licensed project · This page runs locally without telemetry, external scripts or live targets.</p>
+</main>
+<script id="fixture" type="application/json">{"schema_version":"1","mode":"demo","origin":"https://demo.example","http_status":200,"score":68,"findings":[{"check":"HTTPS transport","status":"pass","recommendation":"Serve the site over HTTPS with a valid certificate.","weight":25},{"check":"Strict-Transport-Security","status":"pass","recommendation":"Set a positive HSTS max-age after validating HTTPS readiness.","weight":15},{"check":"Content-Security-Policy","status":"review","recommendation":"Define and test a restrictive Content Security Policy.","weight":20},{"check":"Clickjacking protection","status":"pass","recommendation":"Define frame-ancestors or an appropriate X-Frame-Options policy.","weight":15},{"check":"X-Content-Type-Options","status":"pass","recommendation":"Use X-Content-Type-Options: nosniff.","weight":10},{"check":"Referrer-Policy","status":"review","recommendation":"Set a privacy-conscious policy such as strict-origin-when-cross-origin.","weight":5},{"check":"Permissions-Policy","status":"review","recommendation":"Restrict browser features to those needed by the application.","weight":5}],"limitations":"Synthetic example only. No network request or TLS verification occurred."}</script>
+<script>
+"use strict";
+const fixture = JSON.parse(document.getElementById("fixture").textContent);
+const selections = new Set();
+const list = document.getElementById("checks");
+const items = [];
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+fixture.findings.forEach((finding, i) => {
+  const row = element("li"), status = element("span", "", "status"), details = element("div");
+  details.append(element("h3", finding.check), element("p", finding.recommendation), element("p", "Weight: " + finding.weight));
+  let checkbox = null;
+  if (finding.status === "review") {
+    const label = element("label", "", "control");
+    checkbox = element("input"); checkbox.type = "checkbox";
+    label.append(checkbox, document.createTextNode("Hypothetically address this recommendation"));
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) selections.add(i); else selections.delete(i);
+      update();
+    });
+    details.append(label);
+  }
+  row.append(status, details); list.append(row); items.push({status, checkbox});
+});
+function update() {
+  const weight = fixture.findings.reduce((sum,item)=>sum+item.weight,0);
+  let passed=0, totalPassed=0;
+  fixture.findings.forEach((finding,i)=>{
+    const done=finding.status==="pass" || selections.has(i);
+    if(done){passed+=finding.weight;totalPassed++}
+    items[i].status.textContent=done?"Pass":"Review";
+    items[i].status.className="status "+(done?"pass":"review");
+    if(items[i].checkbox) items[i].checkbox.checked=selections.has(i);
+  });
+  const score=Math.round(100*passed/weight);
+  document.getElementById("score").textContent=String(score);
+  document.getElementById("fill").style.width=score+"%";
+  document.getElementById("summary").textContent=totalPassed+" checks pass; "+(fixture.findings.length-totalPassed)+" need review.";
+}
+document.getElementById("reset").addEventListener("click",()=>{selections.clear();update()});
+update();
+</script>
+</body>
+</html>
