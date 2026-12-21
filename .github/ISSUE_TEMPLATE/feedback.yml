@@ -9,7 +9,7 @@ body:
     id: path
     attributes:
       label: How did you try the demo?
-      options: [pip, uvx, Docker, "Local dashboard", "Source checkout", "Read the example only"]
+      options: [pip, uvx, Docker, "Local dashboard", "Source checkout", "Read the example only", "Offline HTML walkthrough"]
     validations:
       required: true
   - type: textarea

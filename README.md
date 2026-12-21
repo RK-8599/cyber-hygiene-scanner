@@ -29,7 +29,7 @@ uvx --python 3.12 --from cyber-hygiene-scanner==0.2.0 cyber-hygiene --demo
 | Referrer-Policy | 5 | How much URL information should other sites receive? |
 | Permissions-Policy | 5 | Which browser features does the page need? |
 
-[Read the full example without installing](examples/demo.json) · [Share demo feedback](https://github.com/yahya-n/cyber-hygiene-scanner/issues/new?template=feedback.yml) · [Browse starter issues](https://github.com/yahya-n/cyber-hygiene-scanner/labels/good%20first%20issue)
+[Download and open the interactive HTML demo](https://github.com/yahya-n/cyber-hygiene-scanner/raw/refs/heads/main/examples/demo.html) (save the file locally and open it in your browser; no installation or live requests) · [Read the original JSON example](examples/demo.json) · [Share demo feedback](https://github.com/yahya-n/cyber-hygiene-scanner/issues/new?template=feedback.yml) · [Browse starter issues](https://github.com/yahya-n/cyber-hygiene-scanner/labels/good%20first%20issue)
 
 **What would you do after seeing the score?** Tell us which recommendation you could act on and which needs a better example. Please keep feedback public-safe and use synthetic data. If you find the project useful, a GitHub star helps others discover it.
 

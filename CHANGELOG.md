@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Improve demo discoverability on dashboard startup with an external contributor's reviewed change.
+- Add a standalone, no-install HTML walkthrough of the existing synthetic report.
+
 ## 0.2.0 — First release
 
 ### Added
