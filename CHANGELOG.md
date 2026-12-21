@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — Offline onboarding improvements
 
 - Improve demo discoverability on dashboard startup with an external contributor's reviewed change.
 - Add a standalone, no-install HTML walkthrough of the existing synthetic report.
