@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyber-hygiene-scanner"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local HTTP header hygiene reports for authorized websites"
 readme = "README.md"
 requires-python = ">=3.11"
