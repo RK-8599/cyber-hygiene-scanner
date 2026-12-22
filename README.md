@@ -21,7 +21,7 @@ Already use [uv](https://docs.astral.sh/uv/)? Try the published version in an is
 uvx --python 3.12 --from cyber-hygiene-scanner==0.2.1 cyber-hygiene --demo
 ```
 
-**Expected result for v0.2.0 · 68/100**. Four checks pass. These three account for the remaining 30 of 95 applicable points.
+**Expected result for v0.2.1 · 68/100**. Four checks pass. These three account for the remaining 30 of 95 applicable points.
 
 | Check to review | Weight | What to decide |
 | --- | ---: | --- |
