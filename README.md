@@ -20,6 +20,8 @@ On **Windows PowerShell**, create the virtual environment and run the installed 
 ```powershell
 py -3.12 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install cyber-hygiene-scanner
+& .\.venv\Scripts\python.exe --version
+$PSVersionTable.PSVersion
 & .\.venv\Scripts\cyber-hygiene.exe --demo
 ```
 
