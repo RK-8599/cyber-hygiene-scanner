@@ -15,6 +15,16 @@ python -m pip install cyber-hygiene-scanner
 cyber-hygiene --demo
 ```
 
+On **Windows PowerShell**, create the virtual environment and run the installed executables directly:
+
+```powershell
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install cyber-hygiene-scanner
+& .\.venv\Scripts\cyber-hygiene.exe --demo
+```
+
+Use `py -3.11` in the first command when using Python 3.11. Calling the executables inside `.venv\Scripts` avoids activating the environment, so no PowerShell execution-policy change is needed.
+
 Already use [uv](https://docs.astral.sh/uv/)? Try the published version in an isolated environment.
 
 ```sh
